@@ -29,10 +29,10 @@ const BUILT_IN_PLANS = [
   builtIn: true,
 }));
 
-export const PLAN_NAME_MIN = 3;
-export const PLAN_NAME_MAX = 60;
-export const PLAN_FEE_MAX = 10000000; // ₹1 crore
-export const MAX_CUSTOM_PLANS = 25;
+const PLAN_NAME_MIN = 3;
+const PLAN_NAME_MAX = 60;
+const PLAN_FEE_MAX = 10000000; // ₹1 crore
+const MAX_CUSTOM_PLANS = 25;
 
 const tooManyPlansMessage = () =>
   `You can add up to ${MAX_CUSTOM_PLANS} membership types. Delete one you no longer offer first.`;
@@ -87,7 +87,7 @@ export async function getMembershipFee(label) {
  * Checks admin input and builds the plan record. Throws PlanError(400) with
  * a message fit for the admin when the input is unusable.
  */
-export function buildPlan({ name, fee } = {}, createdBy = 'admin') {
+function buildPlan({ name, fee } = {}, createdBy = 'admin') {
   const cleanName = String(name ?? '').replace(/\s+/g, ' ').trim();
   if (cleanName.length < PLAN_NAME_MIN || cleanName.length > PLAN_NAME_MAX) {
     throw new PlanError(400, `Membership type name must be ${PLAN_NAME_MIN}–${PLAN_NAME_MAX} characters.`);

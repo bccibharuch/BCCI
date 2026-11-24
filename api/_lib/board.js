@@ -218,7 +218,7 @@ export async function saveMeeting(fields, { by = 'admin' } = {}) {
   return meeting;
 }
 
-export async function attendanceFor(meetingId, memberIds) {
+async function attendanceFor(meetingId, memberIds) {
   if (!memberIds.length) return new Map();
   const values = await withRetry(() => kv.mget(...memberIds.map((id) => KEYS.boardAttendance(meetingId, id))));
   const map = new Map();
