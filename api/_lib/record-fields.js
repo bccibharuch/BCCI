@@ -14,7 +14,7 @@ export const UPLOADED_CERTIFICATES = [
 
 // Every field holding a base64 upload (hundreds of KB each). List views only
 // need to know whether one exists, so they read summaries without them.
-export const DOCUMENT_FIELDS = ['paymentProof', ...UPLOADED_CERTIFICATES.map((d) => d.key)];
+const DOCUMENT_FIELDS = ['paymentProof', ...UPLOADED_CERTIFICATES.map((d) => d.key)];
 
 /** Copy of an application with each upload reduced to a '[document]' marker. */
 export function summarizeApplication(app) {

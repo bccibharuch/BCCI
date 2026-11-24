@@ -27,8 +27,6 @@
   --navy-bg: #F0F2F7;
   --navy-bg-deep: #E4E8F0;
   --slate: #4A5568;
-  --slate-light: #718096;
-  --charcoal: #2D3748;
 
   --gold: #B8860B;
   --gold-bg: #FAF3E0;
@@ -213,7 +211,7 @@ a:hover:where(:not(.mobile-bottom-tab):not(.mobile-drawer-link)) { opacity: 0.6;
   will-change: opacity, transform;
 }
 
-small, .mono {
+small {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.04em;

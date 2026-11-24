@@ -1006,7 +1006,7 @@ ck('App prototype has callOtpApi method', typeof App?.prototype?.callOtpApi === 
 }
 
 // Helper to create test App instance
-function createTestApp(dom, testStore) {
+function createTestApp(testStore) {
   const app = Object.create(App.prototype);
   app.store = testStore;
   app.toasts = [];
@@ -1027,7 +1027,7 @@ function createTestApp(dom, testStore) {
 // Mode switching & email propagation tests
 {
   const dom = buildAuthDOM();
-  const testApp = createTestApp(dom, store);
+  const testApp = createTestApp(store);
 
   if (typeof testApp.showAuthMode === 'function') {
     dom.emailIn.value = 'user@example.com';
@@ -1082,7 +1082,7 @@ function createTestApp(dom, testStore) {
 // Password toggle test
 {
   const dom = buildAuthDOM();
-  const testApp = createTestApp(dom, store);
+  const testApp = createTestApp(store);
   if (typeof testApp.setupApplicantAuthHandlers === 'function') {
     testApp.setupApplicantAuthHandlers();
 
@@ -1119,7 +1119,7 @@ function createTestApp(dom, testStore) {
     }),
     getApplicantSession: () => null,
   };
-  const testApp = createTestApp(dom, mockStore);
+  const testApp = createTestApp(mockStore);
   if (typeof testApp.setupApplicantAuthHandlers === 'function') {
     testApp.setupApplicantAuthHandlers();
     dom.emailIn.value = 'legacy@example.com';
@@ -1150,7 +1150,7 @@ function createTestApp(dom, testStore) {
     getApplicationByEmail: async () => null,
     getApplicantSession: () => ({ email: 'valid@example.com', token: 'tok-123' }),
   };
-  const testApp = createTestApp(dom, mockStore);
+  const testApp = createTestApp(mockStore);
   if (typeof testApp.setupApplicantAuthHandlers === 'function') {
     testApp.setupApplicantAuthHandlers();
     dom.emailIn.value = 'valid@example.com';
@@ -1185,7 +1185,7 @@ function createTestApp(dom, testStore) {
     getApplicationByEmail: async () => null,
     getApplicantSession: () => ({ email: 'new@example.com', token: 'reg-tok-456' }),
   };
-  const testApp = createTestApp(dom, mockStore);
+  const testApp = createTestApp(mockStore);
   if (typeof testApp.setupApplicantAuthHandlers === 'function') {
     testApp.setupApplicantAuthHandlers();
 
@@ -1265,7 +1265,7 @@ function createTestApp(dom, testStore) {
     getApplicationByEmail: async () => null,
     getApplicantSession: () => ({ email: 'reset@example.com', token: 'reset-tok-789' }),
   };
-  const testApp = createTestApp(dom, mockStore);
+  const testApp = createTestApp(mockStore);
   if (typeof testApp.setupApplicantAuthHandlers === 'function') {
     testApp.setupApplicantAuthHandlers();
 

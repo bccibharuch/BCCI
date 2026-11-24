@@ -50,7 +50,7 @@ function hashOf(file) {
 }
 
 /** The current state: each versioned file, its version(s) and hash. */
-export function scan() {
+function scan() {
   const refs = new Map();
   for (const from of sources()) {
     const text = fs.readFileSync(path.join(ROOT, from), 'utf8');
@@ -98,7 +98,7 @@ function unversionedRefs() {
 }
 
 /** Problems with the current state, as human-readable lines (empty when fine). */
-export function check() {
+function check() {
   const problems = [];
   const record = readRecord();
   const refs = scan();
@@ -142,7 +142,7 @@ export function check() {
 }
 
 /** Writes the record from the current state. Refuses while versions disagree. */
-export function update() {
+function update() {
   const record = {};
   for (const [file, { versions }] of [...scan()].sort()) {
     if (versions.size > 1) throw new Error(`${file} is loaded with different versions; use one first`);
