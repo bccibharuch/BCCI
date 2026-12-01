@@ -86,7 +86,7 @@ try {
   await deliverEmailIntent('starved-failed-0', { force: true, send: async () => ({ success: true }) });
   assert.equal((await redis.get(outboxKey('starved-failed-0'))).status, 'sent', 'explicit admin retry of exhausted mail still works');
 
-  await putEvent({ id: 'outbox-event', title: 'Event', date: '2026-11-01', capacity: 10, pricingType: 'paid', fee: 100 });
+  await putEvent({ id: 'outbox-event', title: 'Event', date: '2099-11-01', capacity: 10, pricingType: 'paid', fee: 100 });
   const registered = await registerForEvent('outbox-event', { email: 'attendee@example.com', name: 'Attendee', paymentRef: 'UTR' });
   assert.equal(registered.success, true);
   const confirmed = await confirmEventPayment('outbox-event', registered.ticketId);

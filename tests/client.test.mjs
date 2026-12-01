@@ -298,6 +298,16 @@ ck('store has broadcastEvent method', typeof store.broadcastEvent === 'function'
 ck('store has deleteEvent method', typeof store.deleteEvent === 'function');
 ck('store has registerForEvent method', typeof store.registerForEvent === 'function');
 ck('store has confirmEventPayment method', typeof store.confirmEventPayment === 'function');
+{
+  const original = store.apiCall;
+  let auth;
+  store.apiCall = async (_endpoint, options) => { auth = options?.auth; return { events: [] }; };
+  await store.getEvents({ admin: true });
+  ck('admin event list requests admin authentication', auth === 'admin');
+  await store.getEvents();
+  ck('public event list does not request admin authentication', !auth);
+  store.apiCall = original;
+}
 ck('store has approveRenewal method', typeof store.approveRenewal === 'function');
 ck('store has rejectRenewal method', typeof store.rejectRenewal === 'function');
 

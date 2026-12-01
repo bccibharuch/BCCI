@@ -29,6 +29,7 @@ import {
 } from './_lib/http.js';
 import { sendEmailWithin } from './_lib/email.js';
 import { deliverEmailIntent } from './_lib/email-outbox.js';
+import { isPastEvent } from './_lib/event-date.js';
 
 function newEventId() {
   return `EVT-${Date.now().toString(36).toUpperCase()}-${crypto
@@ -98,7 +99,7 @@ async function handler(req, res) {
     }
 
     const events = await listEvents();
-    const enriched = events.map(e => {
+    const enriched = events.filter(e => isAdmin || !isPastEvent(e.date)).map(e => {
       const cap = Number(e.capacity) || 0;
       const reg = Number(e.registeredCount) || 0;
       return {

@@ -13,6 +13,7 @@ import { Redis } from '@upstash/redis';
 import { summarizeApplication, newTicketId, applyCheckIn } from './record-fields.js';
 import { KEYS, withRetry } from './keys.js';
 import { emailIntentOps } from './email-intent.js';
+import { isPastEvent } from './event-date.js';
 
 export const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
@@ -579,6 +580,10 @@ export async function registerForEvent(id, attendee) {
         return { success: false, error: 'Event not found.' };
       }
       const event = typeof rawEvent === 'string' ? JSON.parse(rawEvent) : rawEvent;
+
+      if (isPastEvent(event.date)) {
+        return { success: false, error: 'Registration for this event has closed.' };
+      }
 
       const capacity = Number(event.capacity) || 0;
       const currentCount = Number(event.registeredCount) || 0;

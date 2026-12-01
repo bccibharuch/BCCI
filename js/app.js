@@ -4,7 +4,7 @@
    All store operations are async — Vercel API + Redis backend.
    ========================================================================== */
 
-import { Store } from './store.js?v=4.0.26';
+import { Store } from './store.js?v=4.0.27';
 
 // ── Membership tiers ───────────────────────────────────────────
 // Built-in plans: label → fee in INR. The form starts with these and swaps in
@@ -4513,7 +4513,7 @@ class App {
 
     let events = [];
     try {
-      events = await this.store.getEvents();
+      events = await this.store.getEvents({ admin: true });
     } catch (err) {
       console.error('[Admin Events] Failed to load:', err);
       // Both containers, because only one of them is visible at a given width

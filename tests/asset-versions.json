@@ -72,8 +72,8 @@
     "sha256": "da76ea028144226a269ebc76d37793d6a73a60729b53549e256b34565a7f2f39"
   },
   "js/app.js": {
-    "version": "5.0.46",
-    "sha256": "e12138d86c40a37b17c3bb05484e4eaaa2d1fa68e583770c38c385bf4a1be23a"
+    "version": "5.0.47",
+    "sha256": "ec09743d8b9c0e5b10fbda58c7c7def4a9af0fb27cd36b78594d7cb7c2f4100b"
   },
   "js/board-admin.js": {
     "version": "1.1.7",
@@ -100,7 +100,7 @@
     "sha256": "495477e73ef15bebcd844d05ed104008a4c58cf4d67b88785f34cde1aa334bac"
   },
   "js/store.js": {
-    "version": "4.0.26",
-    "sha256": "def6faee07f649e97944a83f74d8bf6698b6ffea75536d441ae7f5043ab594bd"
+    "version": "4.0.27",
+    "sha256": "2112c8dd7ec2bff579eca0d9105fcd47b167707dd03b1e27cc7593ebbe5e7231"
   }
 }
