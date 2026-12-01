@@ -18,6 +18,8 @@ console.log('──────────────────────�
 // Helper to simulate request/response against api/events handler
 const eventsHandler = (await import(new URL('../api', import.meta.url).pathname + '/events.js')).default;
 const { redis, KEYS } = await import(new URL('../api', import.meta.url).pathname + '/_lib/redis.js');
+const { putEvent, getEventAttendees } = await import(new URL('../api', import.meta.url).pathname + '/_lib/records.js');
+const { isPastEvent } = await import(new URL('../api', import.meta.url).pathname + '/_lib/event-date.js');
 
 // Seed an admin session
 const adminToken = 'test-admin-token-123';
@@ -41,6 +43,24 @@ function mockReqRes({ method = 'GET', query = {}, body = {}, headers = {} }) {
   return { req, res, getStatus: () => statusCode, getJson: () => jsonResponse };
 }
 
+// A past event stays available to administrators but cannot accept new registrations.
+{
+  ck('event date uses the Bharuch calendar day', isPastEvent('2026-12-01', new Date('2026-12-01T19:00:00Z')));
+  ck('registration remains open throughout the event day', !isPastEvent('2026-12-02', new Date('2026-12-01T19:00:00Z')));
+  const event = { id: 'EVT-PAST-TEST', title: 'Past event', date: '2000-01-01', time: '10:00', venue: 'Hall', mode: 'offline', pricingType: 'free', capacity: 10, registeredCount: 0 };
+  await putEvent(event);
+  const publicList = mockReqRes({ method: 'GET' });
+  await eventsHandler(publicList.req, publicList.res);
+  ck('public list excludes past events', !publicList.getJson().events.some(e => e.id === event.id));
+  const adminList = mockReqRes({ method: 'GET', headers: { authorization: `Bearer ${adminToken}` } });
+  await eventsHandler(adminList.req, adminList.res);
+  ck('admin list retains past events', adminList.getJson().events.some(e => e.id === event.id));
+  const registration = mockReqRes({ method: 'POST', query: { action: 'register' }, body: { eventId: event.id, name: 'Past Guest', email: 'past@example.com', phone: '9825012345' } });
+  await eventsHandler(registration.req, registration.res);
+  ck('past event registration is rejected', registration.getStatus() === 409);
+  ck('past event registration does not consume a seat', (await getEventAttendees(event.id)).length === 0);
+}
+
 // 1. GET /api/events initially returns empty list
 {
   const { req, res, getStatus, getJson } = mockReqRes({ method: 'GET' });
@@ -53,7 +73,7 @@ function mockReqRes({ method = 'GET', query = {}, body = {}, headers = {} }) {
 {
   const { req, res, getStatus } = mockReqRes({
     method: 'POST',
-    body: { title: 'Unauthorized Event', date: '2026-12-01', capacity: 50 },
+    body: { title: 'Unauthorized Event', date: '2099-12-01', capacity: 50 },
   });
   await eventsHandler(req, res);
   ck('POST /api/events without auth returns 401', getStatus() === 401);
@@ -67,7 +87,7 @@ let createdEventId = null;
     headers: { authorization: `Bearer ${adminToken}` },
     body: {
       title: 'BCCI Tech & Export Summit 2026',
-      date: '2026-11-25',
+      date: '2099-11-25',
       time: '11:00 AM - 04:00 PM',
       capacity: 2, // capacity 2
       pricingType: 'paid',
@@ -107,7 +127,7 @@ let onlineEventId = '';
     headers: { authorization: `Bearer ${adminToken}` },
     body: {
       title: 'BCCI Virtual Webinar on GST Updates',
-      date: '2026-12-01',
+      date: '2099-12-01',
       time: '03:00 PM - 05:00 PM',
       capacity: 100,
       pricingType: 'free',
@@ -400,7 +420,7 @@ let firstTicketId = null;
 {
   const create = async (capacity) => {
     const c = mockReqRes({ method: 'POST', headers: { authorization: `Bearer ${adminToken}` },
-      body: { title: 'Capacity Check', date: '2026-12-15', time: '05:00 PM', capacity, pricingType: 'free', mode: 'offline', venue: 'BCCI Hall' } });
+      body: { title: 'Capacity Check', date: '2099-12-15', time: '05:00 PM', capacity, pricingType: 'free', mode: 'offline', venue: 'BCCI Hall' } });
     await eventsHandler(c.req, c.res);
     return c;
   };
@@ -415,7 +435,7 @@ let firstTicketId = null;
   const c = mockReqRes({
     method: 'POST',
     headers: { authorization: `Bearer ${adminToken}` },
-    body: { title: 'Open Networking Evening', date: '2026-12-10', time: '06:00 PM', capacity: 100, pricingType: 'free', fee: 0, mode: 'offline', venue: 'Bharuch', description: 'Free networking evening for members and guests.' },
+    body: { title: 'Open Networking Evening', date: '2099-12-10', time: '06:00 PM', capacity: 100, pricingType: 'free', fee: 0, mode: 'offline', venue: 'Bharuch', description: 'Free networking evening for members and guests.' },
   });
   await eventsHandler(c.req, c.res);
   const openId = c.getJson()?.event?.id;
@@ -488,7 +508,7 @@ let firstTicketId = null;
 {
   const admin = { authorization: `Bearer ${adminToken}` };
   const make = async (body) => {
-    const r = mockReqRes({ method: 'POST', headers: admin, body: { date: '2026-12-21', time: '11:00 AM', capacity: 5, mode: 'offline', venue: 'BCCI Hall', ...body } });
+    const r = mockReqRes({ method: 'POST', headers: admin, body: { date: '2099-12-21', time: '11:00 AM', capacity: 5, mode: 'offline', venue: 'BCCI Hall', ...body } });
     await eventsHandler(r.req, r.res);
     return r.getJson()?.event?.id;
   };
@@ -538,7 +558,7 @@ let firstTicketId = null;
   const created = mockReqRes({
     method: 'POST',
     headers: { authorization: `Bearer ${adminToken}` },
-    body: { title: 'Hung SMTP Meetup', date: '2026-12-20', time: '10:00 AM', capacity: 5, pricingType: 'free', mode: 'offline', venue: 'BCCI Hall' },
+    body: { title: 'Hung SMTP Meetup', date: '2099-12-20', time: '10:00 AM', capacity: 5, pricingType: 'free', mode: 'offline', venue: 'BCCI Hall' },
   });
   await eventsHandler(created.req, created.res);
   const hungEventId = created.getJson()?.event?.id;

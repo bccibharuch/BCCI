@@ -26,7 +26,7 @@ console.log('──────────────────────�
 const event1 = {
   id: 'EVT-TEST-1',
   title: 'BCCI Industrial Summit 2026',
-  date: '2026-11-20',
+  date: '2099-11-20',
   time: '10:00 AM - 01:00 PM',
   mode: 'offline',
   venue: 'BCCI Auditorium, Bharuch',
@@ -90,7 +90,7 @@ ck('attendees include Anil and Bhavik', attendees.some(a => a.email === 'anil@ex
 const paidEvent = {
   id: 'EVT-TEST-PAID',
   title: 'BCCI Paid Conclave 2026',
-  date: '2026-12-15',
+  date: '2099-12-15',
   time: '10:00 AM - 05:00 PM',
   mode: 'offline',
   venue: 'BCCI Grand Ballroom',
@@ -174,7 +174,7 @@ ck('deleted event is gone', afterDelete === null);
 // late holder overwrite the next one: every locked write is token-checked.
 {
   console.log('\nLock lapse: a late writer is refused');
-  const ev = await putEvent({ id: 'EVT-LAPSE', title: 'Lapse test', date: '2026-12-01', time: '10:00', capacity: 10, registeredCount: 0 });
+  const ev = await putEvent({ id: 'EVT-LAPSE', title: 'Lapse test', date: '2099-12-01', time: '10:00', capacity: 10, registeredCount: 0 });
   const lockKey = 'bcci:lock:eventreg:EVT-LAPSE';
   // Just before the registration reads the attendee list, its lock "expires"
   // and another request takes it.

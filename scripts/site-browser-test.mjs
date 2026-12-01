@@ -278,7 +278,7 @@ await admin.goto(BASE + '/admin-bcci', { waitUntil: 'networkidle' });
 await admin.locator('[data-tab="events"]').click().catch(() => {});
 await new Promise((r) => setTimeout(r, 1000));
 await admin.fill('#eventTitleInput', `Browser Summit ${stamp}`);
-await admin.fill('#eventDateInput', '2026-12-20');
+await admin.fill('#eventDateInput', '2099-12-20');
 await admin.fill('#eventTimeInput', '10:00');
 await admin.fill('#eventVenueInput', 'City Center, Bharuch');
 await admin.fill('#eventCapacityInput', '50');

@@ -312,9 +312,9 @@ export class Store {
      EVENTS
      ════════════════════════════════════════════════════════════════════ */
 
-  async getEvents() {
+  async getEvents({ admin = false } = {}) {
     try {
-      const result = await this.apiCall('/api/events');
+      const result = await this.apiCall('/api/events', { auth: admin ? 'admin' : null });
       return result.events || [];
     } catch (err) {
       console.error('[Store] Failed to fetch events:', err.message);
