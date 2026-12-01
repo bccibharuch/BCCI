@@ -985,7 +985,7 @@ body.admin-area footer .footer-grid > div:has(.footer-links a) h4 {
 /* Narrow cards: stack group above actions, centred. The fixed height fits
    label + action row, so footers without actions still line up. */
 @container (max-width: 210px) {
-  .team-footer { flex-direction: column; justify-content: flex-start; min-height: 5.25rem; text-align: center; }
+  .team-footer { flex-direction: column; justify-content: flex-start; min-height: 7rem; text-align: center; }
   .team-actions { margin-left: 0; }
   .team-role { flex: 0 0 auto; min-width: 0; }
 }
