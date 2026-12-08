@@ -1,6 +1,9 @@
 // Full-stack exercise: the real server.js, the real handlers, a mock Upstash
 // and a real SMTP conversation. This is the "does it actually work" test.
 
+// The hosted runtime is UTC; dates in emails must still read as Indian dates.
+process.env.TZ = 'UTC';
+
 import { startMockRedis } from './mock-redis.mjs';
 import { startMockSmtp } from './smtp-server.mjs';
 
@@ -201,6 +204,10 @@ const adminToken = r.json?.session?.token;
 r = await req('/api/applications', { token: adminToken });
 ck('the application appears in the admin list', (r.json?.applications || []).some((a) => a.id === appId && a.status === 'Pending'));
 
+// A year that started at 01:30 IST on 11 March (still 10 March in UTC).
+const { updateApplication } = await import('../api/_lib/records.js');
+await updateApplication(appId, (a) => ({ ...a, validFrom: '2026-03-10T20:00:00.000Z' }));
+
 const mailsBefore = smtp.received.length;
 r = await req('/api/applications', { method: 'PATCH', token: adminToken, body: { id: appId, status: 'Approved' } });
 ck('approved', r.status === 200 && r.json?.application?.status === 'Approved', JSON.stringify(r.json).slice(0, 150));
@@ -208,6 +215,7 @@ ck('approval email sent', await waitForMail(mailsBefore + 1), 'no mail');
 const approval = smtp.received[smtp.received.length - 1];
 ck('approval went to the member', approval?.to?.includes(MEMBER));
 ck('approval names the company', approval?.raw?.includes('Sunrise Chemicals'));
+ck('approval gives the valid-until date in India, not UTC', approval?.raw?.includes('11 March 2027'), (approval?.raw?.match(/\d+ \w+ 2027/) || ['no date'])[0]);
 
 r = await req('/api/admin-stats', { token: adminToken });
 ck('dashboard counts 1 approved', r.json?.stats?.approved === 1, JSON.stringify(r.json?.stats));
