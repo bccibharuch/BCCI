@@ -261,6 +261,8 @@ console.log('──────────────────────�
   ck('president role is lighter than --gold on the navy card', /color: #C9961A;/.test(rule('\\.president-role')));
 }
 
+ck('the two navigation landmarks are told apart by name', /<nav class="navbar" aria-label="[^"]+"/.test(HTML));
+
 ck('no cron is scheduled in vercel.json', !JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url),'utf8')).crons);
 ck('health no longer reports a cron job', !fs.readFileSync(new URL('../api/health.js', import.meta.url),'utf8').includes('cron'));
 ck('the reminder email template is gone', !fs.readFileSync(new URL('../api/_lib/email.js', import.meta.url),'utf8').includes('renewal_reminder'));
