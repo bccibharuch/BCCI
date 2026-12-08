@@ -243,6 +243,12 @@ console.log('──────────────────────�
   ck('photos are not cached as immutable (they keep their names when replaced)', !assetCacheControl('assets/nirmal-shah.webp').includes('immutable'));
 }
 
+// Agent notes are untracked locally, so .gitignore never covers them; the CLI would upload them as static files.
+{
+  const ignored = fs.readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8').split('\n').map((l) => l.trim());
+  for (const p of ['AGENTS.md', 'CLAUDE.md', '.codex/', '.opencode/']) ck(`.vercelignore keeps ${p} out of the deployment`, ignored.includes(p));
+}
+
 ck('no cron is scheduled in vercel.json', !JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url),'utf8')).crons);
 ck('health no longer reports a cron job', !fs.readFileSync(new URL('../api/health.js', import.meta.url),'utf8').includes('cron'));
 ck('the reminder email template is gone', !fs.readFileSync(new URL('../api/_lib/email.js', import.meta.url),'utf8').includes('renewal_reminder'));
