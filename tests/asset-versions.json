@@ -68,12 +68,12 @@
     "sha256": "68432acd5e5c849f71d43bee3ceeef8a6d8700c0eeeb722476cb3772f290a675"
   },
   "css/styles.css": {
-    "version": "3.2.34",
-    "sha256": "46d9ed2187c96d525f6bd72d78a3e7a63817524b4e835ec39f71ad3dd6d2b013"
+    "version": "3.2.36",
+    "sha256": "478ba8cb938b9f2784f10b8fc9dd03b557c0a18ab89ab8f84bc20ddc773ed2f9"
   },
   "js/app.js": {
-    "version": "5.0.47",
-    "sha256": "ec09743d8b9c0e5b10fbda58c7c7def4a9af0fb27cd36b78594d7cb7c2f4100b"
+    "version": "5.0.49",
+    "sha256": "548e830b4e531b17f0780c5aca77336458b9199c80bbc542c410c78af2bb06c2"
   },
   "js/board-admin.js": {
     "version": "1.1.7",

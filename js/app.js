@@ -1230,7 +1230,7 @@ class App {
       : 'N/A';
 
     let statusBadgeText = 'Active Member';
-    let statusBadgeStyle = 'background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0;';
+    let statusBadgeStyle = 'background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0;';
     if (app.status === 'Pending') {
       statusBadgeText = 'Pending Approval';
       statusBadgeStyle = 'background: #FEF3C7; color: #D97706; border: 1px solid #FDE68A;';
@@ -1690,7 +1690,7 @@ class App {
         infoHtml = `
           <div class="profile-dropdown-info"><span class="info-label">Company</span><span class="info-value">${escapeHtml(memberApp.company)}</span></div>
           <div class="profile-dropdown-info"><span class="info-label">Member ID</span><span class="info-value" style="font-family:monospace;color:var(--primary);">${escapeHtml(memberApp.id)}</span></div>
-          <div class="profile-dropdown-info"><span class="info-label">Valid Until</span><span class="info-value" style="color:${validity && validity.state === 'EXPIRED' ? '#DC2626' : '#059669'};">${escapeHtml(validity ? validity.validUntilDate : 'Active')}</span></div>
+          <div class="profile-dropdown-info"><span class="info-label">Valid Until</span><span class="info-value" style="color:${validity && validity.state === 'EXPIRED' ? '#DC2626' : '#047857'};">${escapeHtml(validity ? validity.validUntilDate : 'Active')}</span></div>
         `;
       } else if (memberApp.status === 'Pending') {
         statusHtml = `<div class="profile-dropdown-status pending"><i class="fas fa-hourglass-half"></i> ⏳ Pending Approval</div>`;
@@ -4549,7 +4549,7 @@ class App {
           : `<span class="badge-status" style="background:#F0FDF4;color:#15803D;border:1px solid #BBF7D0;"><i class="fas fa-building"></i> In-Person</span>`;
         const feeBadge = ev.pricingType === 'paid'
           ? `<strong style="color:var(--primary);">₹${escapeHtml(String(ev.fee || 0))}</strong>`
-          : `<span style="color:#059669;font-weight:700;">Free</span>`;
+          : `<span style="color:#047857;font-weight:700;">Free</span>`;
 
         return `
           <tr>
@@ -4712,7 +4712,7 @@ class App {
                                 ${a.paymentRef ? `<br/><small style="color:#64748B;font-family:monospace;">UTR: ${escapeHtml(a.paymentRef)}</small>` : ''}
                                 <br/><button type="button" class="btn-primary btnConfirmAttendeePayment" data-event-id="${escapeAttr(event.id)}" data-ticket-id="${escapeAttr(a.ticketId)}" style="padding:0.2rem 0.5rem;font-size:0.72rem;margin-top:0.3rem;"><i class="fas fa-check"></i> Confirm Payment</button>
                               ` : `
-                                <span style="color:#059669;font-weight:700;"><i class="fas fa-check-circle"></i> Confirmed</span>
+                                <span style="color:#047857;font-weight:700;"><i class="fas fa-check-circle"></i> Confirmed</span>
                                 ${a.paymentRef ? `<br/><small style="color:#64748B;font-family:monospace;">UTR: ${escapeHtml(a.paymentRef)}</small>` : '<br/><small style="color:#64748B;">Complimentary</small>'}
                                 ${a.checkedInAt ? `<br/><small style="color:#1D4ED8;font-weight:700;"><i class="fas fa-door-open"></i> Attended · ${escapeHtml(new Date(a.checkedInAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }))}</small>` : ''}
                               `}
@@ -5186,7 +5186,7 @@ class App {
           <div class="event-card-footer">
             <div class="event-capacity-bar-wrap">
               <div class="event-capacity-label">
-                <span style="font-weight: 700; color: ${isFull ? '#DC2626' : '#059669'};">
+                <span style="font-weight: 700; color: ${isFull ? '#DC2626' : '#047857'};">
                   <i class="fas ${isFull ? 'fa-ban' : 'fa-users'}"></i> ${isFull ? 'Registration Full' : `${seatsLeft} Seats Left`}
                 </span>
                 <span>${registered} / ${capacity} Joined</span>
@@ -5241,7 +5241,7 @@ class App {
             <div><i class="far fa-calendar-alt" style="color: var(--accent-gold); width: 16px;"></i> <strong>${escapeHtml(formatDate(event.date) || event.date)}</strong> at ${escapeHtml(event.time || '')}</div>
             <div><i class="${event.mode === 'online' ? 'fas fa-video' : 'fas fa-map-marker-alt'}" style="color: var(--accent-gold); width: 16px;"></i> ${escapeHtml(event.venue || '')}</div>
             <div><i class="fas fa-tag" style="color: var(--accent-gold); width: 16px;"></i> ${event.pricingType === 'paid' ? `Ticket Fee: ₹${escapeHtml(String(event.fee))}` : 'Free / Complimentary Admission'}</div>
-            <div style="font-weight: 600; color: #059669;"><i class="fas fa-users" style="color: #059669; width: 16px;"></i> ${seatsRemaining} seats remaining (Capacity: ${event.capacity})</div>
+            <div style="font-weight: 600; color: #047857;"><i class="fas fa-users" style="color: #047857; width: 16px;"></i> ${seatsRemaining} seats remaining (Capacity: ${event.capacity})</div>
           </div>
         </div>
 
@@ -5428,8 +5428,8 @@ class App {
     }
 
     const feeDisplay = event.pricingType === 'paid'
-      ? `<span style="color: #059669; font-weight: 700;">PAID (₹${escapeHtml(String(event.fee))})</span>${attendee.paymentRef ? ` • <span style="color: #64748B; font-size: 0.78rem;">UTR: ${escapeHtml(attendee.paymentRef)}</span>` : ''}`
-      : `<span style="color: #059669; font-weight: 700;">COMPLIMENTARY PASS</span>`;
+      ? `<span style="color: #047857; font-weight: 700;">PAID (₹${escapeHtml(String(event.fee))})</span>${attendee.paymentRef ? ` • <span style="color: #64748B; font-size: 0.78rem;">UTR: ${escapeHtml(attendee.paymentRef)}</span>` : ''}`
+      : `<span style="color: #047857; font-weight: 700;">COMPLIMENTARY PASS</span>`;
 
     this.showModal({
       titleHtml: `<i class="fas fa-ticket-alt" style="color: var(--accent-gold);"></i> Official BCCI Event Admission Pass`,
