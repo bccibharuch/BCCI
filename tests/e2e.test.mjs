@@ -308,6 +308,20 @@ sec('Email subjects carry no control characters');
   ck('no injected Bcc header or extra recipient', !/^bcc:/im.test(mail?.raw || '') && mail?.to?.length === 1 && mail.to[0].includes('subject-check@example.com'), JSON.stringify(mail?.to));
 }
 
+sec('A client cannot forge its address to dodge the IP rate limit');
+{
+  const statuses = [];
+  for (let i = 0; i < 12; i++) {
+    const res = await fetch(BASE + '/api/admin-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Real-IP': `198.51.100.${i + 1}`, 'X-Forwarded-For': `203.0.113.${i + 1}` },
+      body: JSON.stringify({ username: 'secretariat@bccibharuch.in', password: 'wrong-password' }),
+    });
+    statuses.push(res.status);
+  }
+  ck('forged X-Real-IP / X-Forwarded-For do not reset the login limit', statuses.includes(429), statuses.join(','));
+}
+
 console.log(`\n${'═'.repeat(54)}\n  ${pass} passed, ${fail} failed\n${'═'.repeat(54)}`);
 console.log(`  ${smtp.received.length} emails delivered over real SMTP during this run\n`);
 
