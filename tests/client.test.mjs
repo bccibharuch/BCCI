@@ -243,6 +243,26 @@ console.log('──────────────────────�
   ck('photos are not cached as immutable (they keep their names when replaced)', !assetCacheControl('assets/nirmal-shah.webp').includes('immutable'));
 }
 
+// Agent notes are untracked locally, so .gitignore never covers them; the CLI would upload them as static files.
+{
+  const ignored = fs.readFileSync(new URL('../.vercelignore', import.meta.url), 'utf8').split('\n').map((l) => l.trim());
+  for (const p of ['AGENTS.md', 'CLAUDE.md', '.codex/', '.opencode/']) ck(`.vercelignore keeps ${p} out of the deployment`, ignored.includes(p));
+}
+
+// WCAG AA: text must reach 4.5:1. #059669 (3.6:1 on the light cards), gray-400 on white
+// (2.9:1) and gold on navy at 11px (4.4:1) fell short.
+{
+  const CSS = fs.readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8');
+  const rule = (sel) => CSS.match(new RegExp(`^${sel} \\{[^}]*\\}`, 'm'))[0];
+  ck('green text in the portal uses the AA-contrast #047857', !/color:\s*['"]?#059669/.test(SRC) && !/\? '#059669' :/.test(SRC) && !/: '#059669'/.test(SRC));
+  ck('the complete form-progress label uses the AA-contrast green', /\.form-progress\.is-complete \.form-progress-label \{ color: #047857; \}/.test(CSS));
+  ck('sign-in subtitle is not gray-400 on white', !/gray-400/.test(rule('\\.signin-subtitle')));
+  ck('sign-in "Secure Access Only" note is not gray-400 on white', !/color: var\(--gray-400\)[^"]*"[^>]*>\s*<i class="fas fa-lock"/.test(HTML));
+  ck('president role is lighter than --gold on the navy card', /color: #C9961A;/.test(rule('\\.president-role')));
+}
+
+ck('the two navigation landmarks are told apart by name', /<nav class="navbar" aria-label="[^"]+"/.test(HTML));
+
 ck('no cron is scheduled in vercel.json', !JSON.parse(fs.readFileSync(new URL('../vercel.json', import.meta.url),'utf8')).crons);
 ck('health no longer reports a cron job', !fs.readFileSync(new URL('../api/health.js', import.meta.url),'utf8').includes('cron'));
 ck('the reminder email template is gone', !fs.readFileSync(new URL('../api/_lib/email.js', import.meta.url),'utf8').includes('renewal_reminder'));

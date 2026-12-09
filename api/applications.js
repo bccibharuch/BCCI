@@ -111,7 +111,9 @@ function newApplicationId() {
   return `BCCI-${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
 }
 
-const INDIAN_DATE = { day: 'numeric', month: 'long', year: 'numeric' };
+// Pinned to IST: the hosted runtime is UTC, which would show the previous day
+// for anything between 00:00 and 05:30 IST.
+const INDIAN_DATE = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' };
 
 /**
  * Membership expiry, mirroring the client's getMembershipValidity().

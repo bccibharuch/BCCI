@@ -883,7 +883,7 @@ body.admin-area footer .footer-grid > div:has(.footer-links a) h4 {
 .president-role {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  color: var(--gold);
+  color: #C9961A;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -2116,7 +2116,7 @@ footer h4 {
 .signin-subtitle {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  color: var(--gray-400);
+  color: var(--gray-500);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   text-align: center;
@@ -2744,7 +2744,7 @@ body.modal-open {
   font-variant-numeric: tabular-nums;
 }
 
-.form-progress.is-complete .form-progress-label { color: #059669; }
+.form-progress.is-complete .form-progress-label { color: #047857; }
 
 @media (max-width: 560px) {
   .form-progress { flex-direction: column; align-items: stretch; gap: 0.5rem; }

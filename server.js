@@ -261,8 +261,10 @@ const server = http.createServer(async (req, res) => {
 
   if (!TRUST_PROXY) {
     // Without a trusted proxy, a client-supplied X-Forwarded-For would let
-    // anyone forge their IP and sidestep every rate limit.
+    // anyone forge their IP and sidestep every rate limit. clientIp() prefers
+    // X-Real-IP, so that header is just as forgeable.
     delete req.headers['x-forwarded-for'];
+    delete req.headers['x-real-ip'];
   }
 
   let url;

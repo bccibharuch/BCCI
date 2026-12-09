@@ -21,6 +21,9 @@ deploy/
 
 # Repo/agent metadata and local env files — never serve these statically
 CLAUDE.md
+AGENTS.md
+.codex/
+.opencode/
 .gitattributes
 .claude/
 .env
