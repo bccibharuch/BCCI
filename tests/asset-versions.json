@@ -72,8 +72,8 @@
     "sha256": "478ba8cb938b9f2784f10b8fc9dd03b557c0a18ab89ab8f84bc20ddc773ed2f9"
   },
   "js/app.js": {
-    "version": "5.0.49",
-    "sha256": "548e830b4e531b17f0780c5aca77336458b9199c80bbc542c410c78af2bb06c2"
+    "version": "5.0.50",
+    "sha256": "1f382f9459b51038715611f671b7dd2af06e289248611fae92c791ae37174bd7"
   },
   "js/board-admin.js": {
     "version": "1.1.7",

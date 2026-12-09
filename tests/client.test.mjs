@@ -1913,5 +1913,39 @@ console.log('\nModal title safety and published leadership');
   ck('an expired member is not badged Active', SRC.includes("validity.state === 'EXPIRED'") && SRC.includes("label: 'Expired'"));
 }
 
+// Four 700KB PDFs plus a receipt can exceed the server's request cap
+// (api/applications.js MAX_BODY_SIZE), which the server reports as a problem
+// with the receipt. The browser has to catch it first and name the culprit.
+{
+  const API_SRC = fs.readFileSync(new URL('../api/applications.js', import.meta.url), 'utf8');
+  const cap = API_SRC.match(/const MAX_BODY_SIZE = ([^;]+);/)?.[1];
+  ck('the browser budget is the server body cap, verbatim', !!cap && SRC.includes(`const SUBMIT_BODY_BUDGET = ${cap};`), cap);
+
+  const app = Object.create(App.prototype);
+  const pdf700k = 'data:application/pdf;base64,' + 'A'.repeat(Math.ceil(700 * 1024 / 3) * 4);
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  ck('four 700KB PDFs alone overflow the server cap', JSON.stringify({ a: pdf700k, b: pdf700k, c: pdf700k, d: pdf700k }).length > 3.5 * 1024 * 1024);
+
+  ck('a normal submission passes the budget check', app.findUploadOverrun({ company: 'Shah Chemicals', gstCertProof: png, panCertProof: png }) === null);
+
+  const heavy = app.findUploadOverrun({
+    company: 'Shah Chemicals',
+    regCertProof: pdf700k, gstCertProof: pdf700k + 'AAAA', panCertProof: pdf700k, repAttachment: pdf700k,
+    paymentProof: 'data:image/jpeg;base64,' + 'A'.repeat(500 * 1024),
+  });
+  ck('an oversized submission is caught before it is sent', typeof heavy === 'string' && heavy.length > 0);
+  ck('it names the largest upload, not the receipt', /GST Certificate/.test(heavy) && !/receipt/i.test(heavy), heavy);
+  ck('it states the total and the limit in MB', /4\.\d MB/.test(heavy) && /3\.5 MB/.test(heavy), heavy);
+
+  const receiptHeavy = app.findUploadOverrun({
+    regCertProof: pdf700k, gstCertProof: pdf700k, panCertProof: pdf700k, repAttachment: pdf700k,
+    paymentProof: 'data:image/jpeg;base64,' + 'A'.repeat(1200 * 1024),
+  });
+  ck('it names the payment receipt step when that is the largest', /Payment Receipt \(Step 2/.test(receiptHeavy), receiptHeavy);
+
+  ck('the generic 413 toast no longer blames only the receipt', !/payment receipt is too large/.test(SRC.slice(SRC.indexOf('err.status === 413'), SRC.indexOf('err.status === 413') + 300)));
+  ck('submit runs the budget check before sending', SRC.indexOf('this.findUploadOverrun(data)') > 0 && SRC.indexOf('this.findUploadOverrun(data)') < SRC.indexOf('this.store.addApplication(data)'));
+}
+
 console.log(`\n${'═'.repeat(52)}\n  ${pass} passed, ${fail} failed\n${'═'.repeat(52)}`);
 process.exit(fail?1:0);

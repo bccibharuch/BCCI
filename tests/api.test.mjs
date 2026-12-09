@@ -349,6 +349,15 @@ r = await call(applications, {
 });
 check('POST with invalid payment proof file signature → 400', r.statusCode === 400, `got ${r.statusCode}`);
 
+// The form allows four PDFs of up to 700KB each; as base64 data URLs they pass
+// the server's 3.5 MiB body cap only if the browser checks the total first.
+const MAX_PDF = 'data:application/pdf;base64,' + 'A'.repeat(Math.ceil(700 * 1024 / 3) * 4);
+r = await call(applications, {
+  method: 'POST', token: applicantToken, ip: '203.0.113.37',
+  body: validApp({ regCertProof: MAX_PDF, gstCertProof: MAX_PDF, panCertProof: MAX_PDF, repAttachment: MAX_PDF }),
+});
+check('POST with four 700KB PDFs exceeds the body cap → 413', r.statusCode === 413, `got ${r.statusCode}`);
+
 // ════════════════════════════════════════════════════════════════════
 section('Ownership: an applicant can only read their own record');
 

@@ -100,6 +100,18 @@ function emailWasSent(result) {
 
 /** Honours prefers-reduced-motion — CSS scroll-behavior does not apply to
     scrollTo({behavior:'smooth'}) called from script. */
+// The server refuses a request body over this many characters of JSON
+// (MAX_BODY_SIZE in api/applications.js; tests keep the two equal).
+const SUBMIT_BODY_BUDGET = 3.5 * 1024 * 1024;
+// The membership form's uploads, as labelled on the page.
+const UPLOAD_LABELS = {
+  regCertProof: 'Registration / Incorporation Certificate',
+  gstCertProof: 'GST Certificate',
+  panCertProof: 'PAN Certificate',
+  repAttachment: 'Representative Attachment',
+  paymentProof: 'Payment Receipt (Step 2: Membership Payment)',
+};
+
 const prefersReducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -3050,6 +3062,25 @@ class App {
    * to ~700KB so the whole submission stays inside the request budget.
    * Values land in this.docFiles keyed by input name.
    */
+  /**
+   * The message to show when the payload would exceed the server's request
+   * budget, naming the largest upload to replace; null when it fits. Measured
+   * the way the server does: the JSON-encoded body.
+   */
+  findUploadOverrun(data) {
+    const total = JSON.stringify(data).length;
+    if (total <= SUBMIT_BODY_BUDGET) return null;
+    let largest = null;
+    for (const [key, label] of Object.entries(UPLOAD_LABELS)) {
+      const size = typeof data[key] === 'string' ? data[key].length : 0;
+      if (size > (largest?.size ?? 0)) largest = { label, size };
+    }
+    const mb = (chars) => `${(chars / (1024 * 1024)).toFixed(1)} MB`;
+    const limit = mb(SUBMIT_BODY_BUDGET);
+    if (!largest) return `Your application is too large to send (limit ${limit}).`;
+    return `Your uploads total ${mb(total)}, over the ${limit} limit. The largest is the ${largest.label} (${mb(largest.size)}): please replace it with a smaller file.`;
+  }
+
   setupDocUploads() {
     const inputs = document.querySelectorAll('#membershipForm input[type="file"][data-doc]');
     inputs.forEach((input) => {
@@ -3515,6 +3546,12 @@ class App {
             data[key] = value;
           }
 
+          const overrun = this.findUploadOverrun(data);
+          if (overrun) {
+            this.showToast(overrun, 'warning');
+            return;
+          }
+
           // The server sends both the applicant confirmation and the admin
           // alert as part of this request, so they go out even if the
           // applicant closes the tab the moment they hit submit.
@@ -3580,7 +3617,7 @@ class App {
             this.showToast('Please verify your email address again before submitting.', 'warning');
             await this.updateApplicantAuthUI();
           } else if (err.status === 413) {
-            this.showToast('Your payment receipt is too large. Please attach a smaller image.', 'error');
+            this.showToast('Your submission is too large to send. Please attach smaller files.', 'error');
           } else {
             this.showToast(err.message || 'Submission failed. Please try again.', 'error');
           }
