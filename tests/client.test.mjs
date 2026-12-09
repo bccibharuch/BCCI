@@ -1947,5 +1947,18 @@ console.log('\nModal title safety and published leadership');
   ck('submit runs the budget check before sending', SRC.indexOf('this.findUploadOverrun(data)') > 0 && SRC.indexOf('this.findUploadOverrun(data)') < SRC.indexOf('this.store.addApplication(data)'));
 }
 
+// Keyboard focus on the auth text links ("Forgot password?", "Register") must
+// stay visible: the base rule strips the outline for the mouse look.
+{
+  const rule = CSS.match(/\.auth-text-link:focus-visible\s*\{([^}]*)\}/)?.[1] || '';
+  ck('.auth-text-link has a :focus-visible outline that wins over outline:none !important', /outline:\s*2px solid [^;]*!important/.test(rule), rule.trim());
+  const hex = CSS.match(/--primary:\s*(#[0-9A-Fa-f]{6})/)?.[1] || '#000000';
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (1.05) / (lum(hex) + 0.05);
+  ck('the focus ring colour has 3:1 contrast on the white card (WCAG 1.4.11)', ratio >= 3, ratio.toFixed(2));
+}
+
 console.log(`\n${'═'.repeat(52)}\n  ${pass} passed, ${fail} failed\n${'═'.repeat(52)}`);
 process.exit(fail?1:0);
