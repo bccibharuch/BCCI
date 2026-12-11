@@ -29,7 +29,7 @@
     "versions:update": "node scripts/asset-versions.mjs --update"
   },
   "dependencies": {
-    "@upstash/redis": "^1.41.0",
+    "@upstash/redis": "^1.41.1",
     "nodemailer": "^10.6.4"
   },
   "engines": {
