@@ -1848,6 +1848,46 @@ ck('verification input can shrink beside the submit button', /id="verifySearchIn
 
 console.log('\nAUTH-01  Applicant sign-out revokes the server session before clearing the local token');
 console.log('───────────────────────────────────────────────────────────────────────');
+{
+  const previous = globalThis.document;
+  const field = { name: 'company', type: 'text', value: 'Example Company', classList: { remove() {} }, closest: () => null };
+  const events = {};
+  const form = {
+    addEventListener(name, fn) { events[name] = fn; },
+    querySelectorAll(selector) { return selector === 'input, select, textarea' ? [field] : []; },
+    reset() { field.value = ''; },
+  };
+  globalThis.document = {
+    visibilityState: 'hidden',
+    addEventListener(name, fn) { events[name] = fn; },
+    getElementById(id) { return id === 'membershipForm' ? form : null; },
+  };
+  try {
+    let signedIn = true;
+    const app = Object.create(App.prototype);
+    app.store = {
+      getApplicantSession: () => signedIn ? { email: 'member@example.test' } : null,
+      async clearApplicantSession() { signedIn = false; },
+    };
+    for (const method of ['closeModal', 'updateNavAuthUI', 'showAuthMode', 'updateApplicantAuthUI',
+      'showToast', 'updateMembershipTotalFee', '_updateFormProgress']) app[method] = () => {};
+    localStorage.removeItem(app.DRAFT_KEY);
+    app.setupDraftPersistence();
+    events.visibilitychange();
+    ck('a signed-in applicant can save a draft', !!localStorage.getItem(app.DRAFT_KEY));
+    events.input();
+    await app.handleApplicantSignOut();
+    await new Promise(resolve => setTimeout(resolve, 550));
+    ck('sign-out resets the form and cancels pending saves', !field.value && !localStorage.getItem(app.DRAFT_KEY));
+    field.value = 'Browser autofill';
+    events.visibilitychange();
+    ck('hiding a signed-out tab cannot recreate a draft', !localStorage.getItem(app.DRAFT_KEY));
+  } finally {
+    globalThis.document = previous;
+    localStorage.clear();
+  }
+}
+
 const signOutBlock = SRC.slice(SRC.indexOf('async handleApplicantSignOut()'), SRC.indexOf('openMobileDrawer()'));
 ck('sign-out awaits store.clearApplicantSession() (DELETE carries the token)', signOutBlock.includes('await this.store.clearApplicantSession()'));
 ck('sign-out no longer wipes the local token first', !signOutBlock.includes('forgetApplicantSession()'));

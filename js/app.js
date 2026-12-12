@@ -1878,6 +1878,11 @@ class App {
       this.renderView('home');
     }
     this._clearDraft();
+    const form = document.getElementById('membershipForm');
+    if (form) {
+      form.reset();
+      this._resetMembershipFields(form);
+    }
     this.showToast('Signed out.', 'info');
   }
 
@@ -3562,26 +3567,7 @@ class App {
 
           // Reset form
           membershipForm.reset();
-          this.updateMembershipTotalFee();
-          this.currentPaymentProofBase64 = null;
-          this.docFiles = {};
-          membershipForm.querySelectorAll('input[type="file"][data-doc]').forEach((fi) => {
-            fi.value = '';
-            const st = fi.parentNode.querySelector('.doc-file-status');
-            if (st) { st.style.display = 'none'; st.innerHTML = ''; }
-          });
-          const preview = document.getElementById('paymentProofPreview');
-          const placeholder = document.getElementById('paymentProofPlaceholder');
-          const dropzone = document.getElementById('paymentProofDropzone');
-          if (preview) preview.style.display = 'none';
-          if (placeholder) placeholder.style.display = 'block';
-          if (dropzone) dropzone.classList.remove('is-valid', 'is-invalid');
-          this._updateFormProgress(membershipForm);
-          membershipForm.querySelectorAll('input, select, textarea').forEach(input => {
-            input.classList.remove('is-valid', 'is-invalid');
-            const errDiv = input.closest('.form-group')?.querySelector('.error-msg');
-            if (errDiv) errDiv.style.display = 'none';
-          });
+          this._resetMembershipFields(membershipForm);
 
           const applicantEmailDisplay = newApp.email ? `<strong>${escapeHtml(newApp.email)}</strong>` : 'your registered email';
           this.showModal({
@@ -5726,7 +5712,31 @@ class App {
   get DRAFT_KEY() { return 'bcci_membership_draft'; }
   get DRAFT_TTL_MS() { return 24 * 60 * 60 * 1000; }
 
+  _resetMembershipFields(membershipForm) {
+    this.updateMembershipTotalFee();
+    this.currentPaymentProofBase64 = null;
+    this.docFiles = {};
+    membershipForm.querySelectorAll('input[type="file"][data-doc]').forEach((fi) => {
+      fi.value = '';
+      const st = fi.parentNode.querySelector('.doc-file-status');
+      if (st) { st.style.display = 'none'; st.innerHTML = ''; }
+    });
+    const preview = document.getElementById('paymentProofPreview');
+    const placeholder = document.getElementById('paymentProofPlaceholder');
+    const dropzone = document.getElementById('paymentProofDropzone');
+    if (preview) preview.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'block';
+    if (dropzone) dropzone.classList.remove('is-valid', 'is-invalid');
+    this._updateFormProgress(membershipForm);
+    membershipForm.querySelectorAll('input, select, textarea').forEach(input => {
+      input.classList.remove('is-valid', 'is-invalid');
+      const errDiv = input.closest('.form-group')?.querySelector('.error-msg');
+      if (errDiv) errDiv.style.display = 'none';
+    });
+  }
+
   _saveDraft(form) {
+    if (!this.store.getApplicantSession()) return;
     try {
       const data = {};
       form.querySelectorAll('input, select, textarea').forEach((el) => {
@@ -5748,6 +5758,7 @@ class App {
   }
 
   _clearDraft() {
+    clearTimeout(this._draftTimer);
     try { localStorage.removeItem(this.DRAFT_KEY); } catch {}
     document.getElementById('draftRestoredNotice')?.remove();
   }
@@ -5841,10 +5852,9 @@ class App {
     this._restoreDraft(form);
     this._updateFormProgress(form);
 
-    let timer = null;
     const queueSave = () => {
-      clearTimeout(timer);
-      timer = setTimeout(() => this._saveDraft(form), 500);
+      clearTimeout(this._draftTimer);
+      this._draftTimer = setTimeout(() => this._saveDraft(form), 500);
       this._updateFormProgress(form);
     };
     form.addEventListener('input', queueSave);
